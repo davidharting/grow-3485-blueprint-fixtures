@@ -1,0 +1,69 @@
+{
+  "data": {
+    "blueprint": {
+      "autoSync": false,
+      "branch": "main",
+      "id": "exs-dc71dcou01pc73cgeqsg",
+      "lastSync": "2026-12-01T00:37:19.213911Z",
+      "name": "planpub-workflow",
+      "ownerId": "tea-dbu7bmbrjlhs73afk9u0",
+      "path": "hard-cases/workflow-after.yaml",
+      "repo": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+      "status": "paused"
+    },
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71dcou01pc73cgeqsg/sync/exe-dc71f36c6qcc73aodifg",
+      "id": "exe-dc71f36c6qcc73aodifg",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "branch": "main",
+              "changed": {
+                "buildConfig": true,
+                "runCommand": true
+              },
+              "envGroupsToAdd": null,
+              "envVarsToCreate": [
+                {
+                  "key": "WF_MODE",
+                  "value": "[REDACTED]"
+                }
+              ],
+              "envVarsToUpdate": null,
+              "name": "planpub-wf",
+              "repoUrl": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+              "spec": {
+                "buildCommand": "echo \"changed build step\"",
+                "envVars": [
+                  {
+                    "key": "WF_MODE",
+                    "value": "[REDACTED]"
+                  }
+                ],
+                "name": "planpub-wf",
+                "region": "oregon",
+                "rootDir": "full-stack",
+                "runtime": "python",
+                "startCommand": "python -u worker.py",
+                "type": "workflow"
+              }
+            },
+            "type": "UpdateWorkflow"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [],
+      "state": "created"
+    },
+    "notices": []
+  },
+  "meta": {
+    "next": "render ea blueprints approve exs-dc71dcou01pc73cgeqsg",
+    "syncRequested": true
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "data": {
+    "blueprint": {
+      "autoSync": false,
+      "branch": "main",
+      "id": "exs-dc71dbuc6qcc73ao8nfg",
+      "lastSync": "2026-12-01T00:38:47.021063Z",
+      "name": "planpub-move",
+      "ownerId": "tea-dbu7bmbrjlhs73afk9u0",
+      "path": "hard-cases/move-after.yaml",
+      "repo": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+      "status": "paused"
+    },
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71dbuc6qcc73ao8nfg/sync/exe-dc71f2favr4c738tjhvg",
+      "id": "exe-dc71f2favr4c738tjhvg",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "databases": null,
+              "envVarGroups": null,
+              "environment": {
+                "environmentName": "production",
+                "projectName": "planpub-move"
+              },
+              "redises": [
+                {
+                  "beforeEnv": {
+                    "environmentName": "staging",
+                    "projectName": "planpub-move"
+                  },
+                  "name": "planpub-move-kv-xdmv"
+                }
+              ],
+              "services": [
+                {
+                  "beforeEnv": {
+                    "environmentName": "staging",
+                    "projectName": "planpub-move"
+                  },
+                  "service": {
+                    "name": "planpub-move-web-xdmv",
+                    "type": "web"
+                  }
+                }
+              ],
+              "workflows": null
+            },
+            "type": "UpdateEnvironmentMoveResources"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [],
+      "state": "created"
+    },
+    "notices": []
+  },
+  "meta": {
+    "next": "render ea blueprints approve exs-dc71dbuc6qcc73ao8nfg",
+    "syncRequested": true
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "data": {
+    "notices": [],
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71ee7avr4c738thlrg/sync/exe-dc71khom7kps739gg22g",
+      "id": "exe-dc71khom7kps739gg22g",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "actions": [
+                {
+                  "action": {
+                    "after": {
+                      "branch": "main",
+                      "buildCommand": "echo \"self-defined build\"",
+                      "repoUrl": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+                      "runtime": "python"
+                    },
+                    "before": "planpub-src-fh0t",
+                    "serviceTypeName": {
+                      "name": "planpub-detach-web-fh0t",
+                      "type": "web"
+                    }
+                  },
+                  "type": "DetachServiceArtifactSource"
+                },
+                {
+                  "action": {
+                    "after": "full-stack",
+                    "before": "",
+                    "serviceTypeName": {
+                      "name": "planpub-detach-web-fh0t",
+                      "type": "web"
+                    }
+                  },
+                  "type": "UpdateRootDir"
+                }
+              ],
+              "name": "planpub-detach-web-fh0t",
+              "type": "web"
+            },
+            "type": "UpdateService"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [],
+      "state": "created"
+    }
+  },
+  "meta": {
+    "next": "render ea blueprints approve exs-dc71ee7avr4c738thlrg"
+  }
+}

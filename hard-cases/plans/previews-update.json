@@ -1,0 +1,46 @@
+{
+  "data": {
+    "blueprint": {
+      "autoSync": false,
+      "branch": "main",
+      "id": "exs-dc71dc7f3r2c73cn7f60",
+      "lastSync": "2026-12-01T00:38:18.399901Z",
+      "name": "planpub-previews",
+      "ownerId": "tea-dbu7bmbrjlhs73afk9u0",
+      "path": "hard-cases/previews-after.yaml",
+      "repo": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+      "status": "paused"
+    },
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71dc7f3r2c73cn7f60/sync/exe-dc71f2jrjlhs73bpt2ng",
+      "id": "exe-dc71f2jrjlhs73bpt2ng",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "to": "manual"
+            },
+            "type": "UpdateIACPreviewGeneration"
+          },
+          {
+            "action": {
+              "to": 3
+            },
+            "type": "UpdateIACPullRequestPreviewsExpireAfterDays"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [],
+      "state": "created"
+    },
+    "notices": []
+  },
+  "meta": {
+    "next": "render ea blueprints approve exs-dc71dc7f3r2c73cn7f60",
+    "syncRequested": true
+  }
+}

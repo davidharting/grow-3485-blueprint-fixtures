@@ -1,0 +1,68 @@
+{
+  "data": {
+    "blueprint": {
+      "autoSync": false,
+      "branch": "main",
+      "id": "exs-dc71dc8m7kps739frj10",
+      "lastSync": "2026-12-01T00:38:19.783068Z",
+      "name": "planpub-db",
+      "ownerId": "tea-dbu7bmbrjlhs73afk9u0",
+      "path": "hard-cases/db-after.yaml",
+      "repo": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+      "status": "paused"
+    },
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71dc8m7kps739frj10/sync/exe-dc71f2t9fdbs73envgp0",
+      "id": "exe-dc71f2t9fdbs73envgp0",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "actions": [
+                {
+                  "action": {
+                    "after": [
+                      {
+                        "name": "planpub-db-replica-kfod",
+                        "parameterOverrides": {
+                          "hot_standby_feedback": "on"
+                        }
+                      }
+                    ],
+                    "before": null,
+                    "name": "planpub-db-kfod"
+                  },
+                  "type": "UpdateDatabaseReadReplicas"
+                },
+                {
+                  "action": {
+                    "after": {
+                      "work_mem": "16MB"
+                    },
+                    "before": {},
+                    "name": "planpub-db-kfod",
+                    "target": "primary"
+                  },
+                  "type": "UpdateDatabaseParameterOverrides"
+                }
+              ],
+              "name": "planpub-db-kfod"
+            },
+            "type": "UpdateDatabase"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [],
+      "state": "created"
+    },
+    "notices": []
+  },
+  "meta": {
+    "next": "render ea blueprints approve exs-dc71dc8m7kps739frj10",
+    "syncRequested": true
+  }
+}

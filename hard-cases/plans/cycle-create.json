@@ -1,0 +1,160 @@
+{
+  "data": {
+    "blueprint": {
+      "autoSync": false,
+      "branch": "main",
+      "id": "exs-dc71d861egvs73c2i290",
+      "name": "planpub-cycle",
+      "ownerId": "tea-dbu7bmbrjlhs73afk9u0",
+      "path": "hard-cases/cycle-create.yaml",
+      "repo": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+      "status": "created"
+    },
+    "notices": [],
+    "planningOutcome": "planned",
+    "sync": {
+      "commit": {
+        "id": "505c2f5014e21b40d5514c1acdb42409e61ec955"
+      },
+      "dashboardUrl": "https://dashboard.render.com/blueprint/exs-dc71d861egvs73c2i290/sync/exe-dc71d8e1egvs73c2i2f0",
+      "id": "exe-dc71d8e1egvs73c2i2f0",
+      "rawPlan": {
+        "actions": [
+          {
+            "action": {
+              "autoDeployTrigger": "off",
+              "branch": "main",
+              "name": "planpub-cycle-a-jva2",
+              "planId": "plan-srv-012",
+              "previews": {
+                "generation": "off"
+              },
+              "repoUrl": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+              "spec": {
+                "autoDeployTrigger": "off",
+                "buildCommand": "echo \"no build step\"",
+                "envVars": [
+                  {
+                    "fromService": {
+                      "name": "planpub-cycle-b-jva2",
+                      "property": "host",
+                      "type": "web"
+                    },
+                    "key": "B_HOST"
+                  },
+                  {
+                    "key": "MANUAL_SECRET_A",
+                    "sync": false
+                  }
+                ],
+                "name": "planpub-cycle-a-jva2",
+                "numInstances": 1,
+                "plan": "free",
+                "previews": {
+                  "generation": "off"
+                },
+                "rootDir": "full-stack",
+                "runtime": "python",
+                "startCommand": "python -m http.server $PORT --bind 0.0.0.0",
+                "type": "web"
+              }
+            },
+            "type": "CreateService"
+          },
+          {
+            "action": {
+              "autoDeployTrigger": "off",
+              "branch": "main",
+              "doneCondition": "Live",
+              "envVars": [
+                {
+                  "fromService": {
+                    "name": "planpub-cycle-a-jva2",
+                    "property": "host",
+                    "type": "web"
+                  },
+                  "key": "A_HOST"
+                }
+              ],
+              "name": "planpub-cycle-b-jva2",
+              "planId": "plan-srv-012",
+              "previews": {
+                "generation": "off"
+              },
+              "repoUrl": "https://github.com/davidharting/grow-3485-blueprint-fixtures",
+              "spec": {
+                "autoDeployTrigger": "off",
+                "buildCommand": "echo \"no build step\"",
+                "envVars": [
+                  {
+                    "fromService": {
+                      "name": "planpub-cycle-a-jva2",
+                      "property": "host",
+                      "type": "web"
+                    },
+                    "key": "A_HOST"
+                  },
+                  {
+                    "key": "MANUAL_SECRET_B",
+                    "sync": false
+                  }
+                ],
+                "name": "planpub-cycle-b-jva2",
+                "numInstances": 1,
+                "plan": "free",
+                "previews": {
+                  "generation": "off"
+                },
+                "rootDir": "full-stack",
+                "runtime": "python",
+                "startCommand": "python -m http.server $PORT --bind 0.0.0.0",
+                "type": "web"
+              }
+            },
+            "dependencies": [
+              0
+            ],
+            "type": "CreateService"
+          },
+          {
+            "action": {
+              "serviceTypeName": {
+                "name": "planpub-cycle-a-jva2",
+                "type": "web"
+              },
+              "spec": {
+                "fromService": {
+                  "name": "planpub-cycle-b-jva2",
+                  "property": "host",
+                  "type": "web"
+                },
+                "key": "B_HOST"
+              }
+            },
+            "dependencies": [
+              0,
+              1
+            ],
+            "type": "CreateEnvVar"
+          }
+        ]
+      },
+      "requiredManualEnvVars": [
+        {
+          "key": "MANUAL_SECRET_A",
+          "serviceName": "planpub-cycle-a-jva2",
+          "serviceType": "web"
+        },
+        {
+          "key": "MANUAL_SECRET_B",
+          "serviceName": "planpub-cycle-b-jva2",
+          "serviceType": "web"
+        }
+      ],
+      "state": "created"
+    }
+  },
+  "meta": {
+    "next": "/Users/david/.render/state/manual-env-vars/exs-dc71d861egvs73c2i290.json lists these environment variables with empty values. Set any values you want, then run \"render ea blueprints approve exs-dc71d861egvs73c2i290\", which reads this file unless you pass --manual-env-vars-file."
+  }
+}
