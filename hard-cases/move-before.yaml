@@ -1,0 +1,20 @@
+# Before: a web service and a Key Value split across two environments.
+projects:
+  - name: planpub-move
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: planpub-move-web
+            runtime: python
+            plan: free
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+          - type: keyvalue
+            name: planpub-move-kv
+            plan: free
+            ipAllowList: []
+      - name: production
+        services: []

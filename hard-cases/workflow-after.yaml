@@ -1,0 +1,12 @@
+# After: build and start commands change, so the planner emits UpdateWorkflow.
+services:
+  - type: workflow
+    name: planpub-wf
+    runtime: python
+    region: oregon
+    rootDir: full-stack
+    buildCommand: echo "changed build step"
+    startCommand: python -u worker.py
+    envVars:
+      - key: WF_MODE
+        value: changed

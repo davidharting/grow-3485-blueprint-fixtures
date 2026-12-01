@@ -1,0 +1,11 @@
+# After: primary parameter overrides plus a read replica with its own
+# overrides. Also valid as a create-only file to see CreateDatabase with replicas.
+databases:
+  - name: planpub-db
+    plan: basic-1gb
+    parameterOverrides:
+      work_mem: "16MB"
+    readReplicas:
+      - name: planpub-db-replica
+        parameterOverrides:
+          hot_standby_feedback: "on"

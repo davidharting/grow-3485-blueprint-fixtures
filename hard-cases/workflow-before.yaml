@@ -1,0 +1,9 @@
+# Before: one workflow.
+services:
+  - type: workflow
+    name: planpub-wf
+    runtime: python
+    region: oregon
+    rootDir: full-stack
+    buildCommand: echo "no build step"
+    startCommand: python worker.py

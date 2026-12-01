@@ -1,0 +1,37 @@
+# Create-only: two services reference each other with fromService, so
+# breakCycles splits one CreateService into a create plus a separate env var
+# action. Also carries sync: false env vars on both services.
+services:
+  - type: web
+    name: planpub-cycle-a
+    runtime: python
+    plan: free
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "no build step"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    envVars:
+      - key: B_HOST
+        fromService:
+          type: web
+          name: planpub-cycle-b
+          property: host
+      - key: MANUAL_SECRET_A
+        sync: false
+
+  - type: web
+    name: planpub-cycle-b
+    runtime: python
+    plan: free
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "no build step"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    envVars:
+      - key: A_HOST
+        fromService:
+          type: web
+          name: planpub-cycle-a
+          property: host
+      - key: MANUAL_SECRET_B
+        sync: false

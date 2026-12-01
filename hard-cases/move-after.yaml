@@ -1,0 +1,21 @@
+# After: both resources move to production, so the planner merges the two
+# moves into one UpdateEnvironmentMoveResources action.
+projects:
+  - name: planpub-move
+    environments:
+      - name: staging
+        services: []
+      - name: production
+        services:
+          - type: web
+            name: planpub-move-web
+            runtime: python
+            plan: free
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+          - type: keyvalue
+            name: planpub-move-kv
+            plan: free
+            ipAllowList: []

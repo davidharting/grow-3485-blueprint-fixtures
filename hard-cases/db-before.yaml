@@ -1,0 +1,4 @@
+# Before: a paid Postgres with no overrides and no replicas.
+databases:
+  - name: planpub-db
+    plan: basic-1gb

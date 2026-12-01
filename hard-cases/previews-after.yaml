@@ -1,0 +1,15 @@
+# After: Blueprint-level preview settings change
+# (UpdateIACPreviewGeneration and UpdateIACPreviewsExpireAfterDays).
+previews:
+  generation: manual
+  expireAfterDays: 3
+
+services:
+  - type: web
+    name: planpub-previews-web
+    runtime: python
+    plan: free
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "no build step"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0

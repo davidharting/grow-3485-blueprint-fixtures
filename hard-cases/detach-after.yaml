@@ -1,0 +1,20 @@
+# After: the service stops naming the build source and defines its own
+# build settings, so the planner emits DetachServiceArtifactSource.
+buildSources:
+  - name: planpub-src
+    git:
+      repo: https://github.com/davidharting/grow-3485-blueprint-fixtures
+      branch: main
+      runtime: python
+      rootDir: full-stack
+      buildCommand: echo "no build step"
+
+services:
+  - type: web
+    name: planpub-detach-web
+    runtime: python
+    plan: free
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "self-defined build"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0

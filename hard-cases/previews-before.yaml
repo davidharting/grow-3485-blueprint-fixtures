@@ -1,0 +1,10 @@
+# Before: one free web service, previews off (the default).
+services:
+  - type: web
+    name: planpub-previews-web
+    runtime: python
+    plan: free
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "no build step"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
