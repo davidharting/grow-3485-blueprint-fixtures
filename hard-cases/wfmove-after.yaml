@@ -1,0 +1,17 @@
+# After: only the workflow moves to production. A single move is not merged
+# into UpdateEnvironmentMoveResources, so the planner emits
+# UpdateWorkflowEnvironment, which today's Dashboard has no renderer for.
+projects:
+  - name: planpub-wfmove
+    environments:
+      - name: staging
+        services: []
+      - name: production
+        services:
+          - type: workflow
+            name: planpub-wfmove-wf
+            runtime: python
+            region: oregon
+            rootDir: full-stack
+            buildCommand: echo "no build step"
+            startCommand: python -u worker.py

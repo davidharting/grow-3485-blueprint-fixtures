@@ -1,0 +1,15 @@
+# Before: a workflow alone in the staging environment.
+projects:
+  - name: planpub-wfmove
+    environments:
+      - name: staging
+        services:
+          - type: workflow
+            name: planpub-wfmove-wf
+            runtime: python
+            region: oregon
+            rootDir: full-stack
+            buildCommand: echo "no build step"
+            startCommand: python -u worker.py
+      - name: production
+        services: []
