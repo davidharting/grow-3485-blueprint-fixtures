@@ -9,8 +9,9 @@ branch are the two steps:
    API, so the update adopts them: Postgres `pv-db2` (free), Key Value
    `pv-kv2` (free), env group `pv-evg2`, workflow `pv-wf2`, build source
    `pv-bs2`, and the Docker registry credential `pv-regcred`.
-3. Update step (this commit): turn off auto-sync, then plan a sync. Do not approve it.
+3. Update step (this commit and the next): turn off auto-sync, then plan a sync. Do not approve it.
 
-The workspace needs a team tier, because root previews need one. It also
+The workspace needs a team tier, because root previews need one, and
+Tier 3 or above for the update step's `ipAllowList` on `pv-image`. It also
 needs the vexi flags `artifact_reuse` and `workflow_rollout` (namespace) and
 `oauth_proxy` (owner ID).

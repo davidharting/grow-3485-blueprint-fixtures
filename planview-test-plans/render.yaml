@@ -171,6 +171,9 @@ projects:
               name: data
               mountPath: /data
               sizeGB: 20
+            ipAllowList:
+              - source: 203.0.113.0/24
+                description: planview test range
 
           - type: web
             name: pv-static
