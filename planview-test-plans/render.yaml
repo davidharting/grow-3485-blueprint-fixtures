@@ -1,12 +1,14 @@
-# GROW-3908 planview test plans, create step.
+# GROW-3908 planview test plans, update step.
 #
-# Sync this on an empty workspace and approve it. Then replace it with the
-# update step and plan again, without approving, to get the update plan.
-# Between the two steps, the update needs some resources created outside
-# any Blueprint; see the README in this directory.
+# Replaces the create step after that one is synced and approved. Plan it,
+# but do not approve it. Before planning, create these outside any
+# Blueprint (see the README in this directory) so the plan adopts them:
+# pv-db2, pv-kv2, pv-evg2, pv-wf2, pv-bs2, and the registry credential
+# pv-regcred.
 #
-# Needs these vexi flags for the workspace: artifact_reuse (build sources),
-# workflow_rollout (workflows), and oauth_proxy (authentication, update step).
+# Each moved resource goes to its own environment. The planner merges moves
+# into one environment into UpdateEnvironmentMoveResources, which hides the
+# per-resource move actions.
 
 previews:
   generation: manual
@@ -19,7 +21,16 @@ buildSources:
       branch: grow-3908-planview-test-plans
       runtime: python
       rootDir: full-stack
-      buildCommand: echo "build source v1"
+      buildCommand: echo "build source v2"
+
+  # Created outside any Blueprint; this adopts it unchanged.
+  - name: pv-bs2
+    git:
+      repo: https://github.com/davidharting/grow-3485-blueprint-fixtures
+      branch: grow-3908-planview-test-plans
+      runtime: python
+      rootDir: full-stack
+      buildCommand: echo "build source 2"
 
 services:
   - type: web
@@ -29,43 +40,101 @@ services:
     autoDeployTrigger: "off"
     startCommand: python -m http.server $PORT --bind 0.0.0.0
 
+  # Created outside any Blueprint; these adopt them unchanged.
+  - type: keyvalue
+    name: pv-kv2
+    plan: free
+    ipAllowList: []
+
+  - type: workflow
+    name: pv-wf2
+    runtime: python
+    region: oregon
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "workflow 2"
+    startCommand: python -u worker.py
+
+databases:
+  - name: pv-db2
+    plan: free
+    ipAllowList: []
+
+envVarGroups:
+  - name: pv-evg2
+    envVars:
+      - key: EVG2_SECRET
+        value: planview-secret-evg2
+
+ungrouped:
+  services:
+    - type: workflow
+      name: pv-wf
+      runtime: python
+      region: oregon
+      rootDir: full-stack
+      autoDeployTrigger: "off"
+      buildCommand: echo "workflow build v2"
+      startCommand: python -u worker.py
+
 projects:
   - name: pv
     environments:
       - name: production
+        permissions:
+          protection: enabled
         services:
           - type: web
             name: pv-native
             runtime: python
-            plan: starter
+            plan: standard
+            repo: https://github.com/render-examples/flask-hello-world
+            branch: main
             rootDir: full-stack
-            autoDeploy: true
-            buildCommand: echo "build v1"
-            startCommand: python -m http.server $PORT --bind 0.0.0.0
-            healthCheckPath: /
-            preDeployCommand: echo "predeploy v1"
-            maxShutdownDelaySeconds: 30
+            autoDeploy: false
+            buildCommand: echo "build v2"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0 --directory .
+            healthCheckPath: /healthz
+            preDeployCommand: echo "predeploy v2"
+            initialDeployHook: echo "first deploy"
+            maxShutdownDelaySeconds: 60
+            maintenanceMode:
+              enabled: true
+              uri: https://example.com/maintenance
             domains:
               - pv-native.planview-test.example.com
-            renderSubdomainPolicy: enabled
+            renderSubdomainPolicy: disabled
             previews:
-              generation: "off"
+              generation: manual
             envVars:
               - key: NATIVE_SECRET
                 value: planview-secret-native
+              - key: NATIVE_GENERATED
+                generateValue: true
 
           - type: web
             name: pv-docker
             runtime: docker
             plan: starter
             rootDir: planview-test-plans
-            dockerfilePath: ./Dockerfile
-            dockerContext: .
-            autoDeployTrigger: commit
+            dockerfilePath: ./docker/Dockerfile
+            dockerContext: ./docker
+            dockerCommand: python -m http.server 10000 --bind 0.0.0.0
+            registryCredential:
+              fromRegistryCreds:
+                name: pv-regcred
+            autoDeployTrigger: "off"
+            buildFilter:
+              paths:
+                - planview-test-plans/docker/**
+            disk:
+              name: data
+              mountPath: /data
+              sizeGB: 10
 
           - type: web
             name: pv-switch
-            runtime: python
+            runtime: node
             plan: standard
             rootDir: full-stack
             autoDeployTrigger: "off"
@@ -74,30 +143,34 @@ projects:
             buildFilter:
               paths:
                 - full-stack/**
+                - planview-test-plans/**
+            scaling:
+              minInstances: 1
+              maxInstances: 3
+              targetCPUPercent: 60
+
+          - type: web
+            name: pv-todocker
+            runtime: docker
+            plan: standard
+            rootDir: planview-test-plans
+            autoDeployTrigger: "off"
+            dockerfilePath: ./Dockerfile
             scaling:
               minInstances: 1
               maxInstances: 2
               targetCPUPercent: 70
 
           - type: web
-            name: pv-todocker
-            runtime: python
-            plan: standard
-            rootDir: planview-test-plans
-            autoDeployTrigger: "off"
-            buildCommand: echo "no build step"
-            startCommand: python -m http.server $PORT --bind 0.0.0.0
-
-          - type: web
             name: pv-image
             runtime: image
             plan: starter
             image:
-              url: docker.io/library/nginx:1.27
+              url: docker.io/library/nginx:1.28
             disk:
               name: data
               mountPath: /data
-              sizeGB: 10
+              sizeGB: 20
 
           - type: web
             name: pv-static
@@ -105,7 +178,15 @@ projects:
             rootDir: full-stack
             autoDeployTrigger: "off"
             buildCommand: echo "no build step"
-            staticPublishPath: ./
+            staticPublishPath: ./public
+            headers:
+              - path: /*
+                name: X-Frame-Options
+                value: DENY
+            routes:
+              - type: rewrite
+                source: /app/*
+                destination: /index.html
 
           - type: cron
             name: pv-cron
@@ -113,7 +194,7 @@ projects:
             plan: starter
             rootDir: full-stack
             autoDeployTrigger: "off"
-            schedule: "0 * * * *"
+            schedule: "*/30 * * * *"
             buildCommand: echo "no build step"
             startCommand: echo "cron ran"
 
@@ -125,42 +206,46 @@ projects:
             autoDeployTrigger: "off"
             buildCommand: echo "no build step"
             startCommand: python -m http.server $PORT --bind 0.0.0.0
+            authentication:
+              enabled: true
 
-          - type: keyvalue
-            name: pv-kv
-            plan: starter
-            maxmemoryPolicy: allkeys-lru
-            persistenceMode: "off"
-            ipAllowList: []
-
-          - type: workflow
-            name: pv-wf
-            runtime: python
-            region: oregon
-            rootDir: full-stack
-            autoDeployTrigger: "off"
-            buildCommand: echo "workflow build v1"
-            startCommand: python -u worker.py
-
+      - name: staging
+        permissions:
+          protection: enabled
+        networking:
+          isolation: enabled
         databases:
           - name: pv-db
-            plan: basic-1gb
-            ipAllowList: []
+            plan: basic-4gb
+            ipAllowList:
+              - source: 203.0.113.0/24
+                description: office
+            connectionPool: pgbouncer
+            storageAutoscalingEnabled: true
             parameterOverrides:
-              work_mem: "16MB"
+              work_mem: "32MB"
             readReplicas:
               - name: pv-db-replica-1
                 parameterOverrides:
                   hot_standby_feedback: "on"
+              - name: pv-db-replica-2
 
+      - name: qa
+        networking:
+          isolation: enabled
+        services:
+          - type: keyvalue
+            name: pv-kv
+            plan: standard
+            maxmemoryPolicy: noeviction
+            persistenceMode: snapshot
+            ipAllowList:
+              - source: 203.0.113.0/24
+                description: office
+
+      - name: sandbox
         envVarGroups:
           - name: pv-evg
             envVars:
               - key: EVG_SECRET
-                value: planview-secret-evg
-
-      - name: staging
-        services: []
-
-      - name: qa
-        services: []
+                value: planview-secret-evg-v2
