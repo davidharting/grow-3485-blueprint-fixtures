@@ -45,6 +45,8 @@ projects:
             healthCheckPath: /
             preDeployCommand: echo "predeploy v1"
             maxShutdownDelaySeconds: 30
+            domains:
+              - pv-native.planview-test.example.com
             renderSubdomainPolicy: enabled
             previews:
               generation: "off"
