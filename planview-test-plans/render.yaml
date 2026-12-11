@@ -1,0 +1,164 @@
+# GROW-3908 planview test plans, create step.
+#
+# Sync this on an empty workspace and approve it. Then replace it with the
+# update step and plan again, without approving, to get the update plan.
+# Between the two steps, the update needs some resources created outside
+# any Blueprint; see the README in this directory.
+#
+# Needs these vexi flags for the workspace: artifact_reuse (build sources),
+# workflow_rollout (workflows), and oauth_proxy (authentication, update step).
+
+previews:
+  generation: manual
+  expireAfterDays: 3
+
+buildSources:
+  - name: pv-bs
+    git:
+      repo: https://github.com/davidharting/grow-3485-blueprint-fixtures
+      branch: grow-3908-planview-test-plans
+      runtime: python
+      rootDir: full-stack
+      buildCommand: echo "build source v1"
+
+services:
+  - type: web
+    name: pv-bsweb
+    plan: starter
+    buildSource: pv-bs
+    autoDeployTrigger: "off"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+
+projects:
+  - name: pv
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: pv-native
+            runtime: python
+            plan: starter
+            rootDir: full-stack
+            autoDeploy: true
+            buildCommand: echo "build v1"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+            healthCheckPath: /
+            preDeployCommand: echo "predeploy v1"
+            maxShutdownDelaySeconds: 30
+            renderSubdomainPolicy: enabled
+            previews:
+              generation: "off"
+            envVars:
+              - key: NATIVE_SECRET
+                value: planview-secret-native
+
+          - type: web
+            name: pv-docker
+            runtime: docker
+            plan: starter
+            rootDir: planview-test-plans
+            dockerfilePath: ./Dockerfile
+            dockerContext: .
+            autoDeployTrigger: commit
+
+          - type: web
+            name: pv-switch
+            runtime: python
+            plan: standard
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+            buildFilter:
+              paths:
+                - full-stack/**
+            scaling:
+              minInstances: 1
+              maxInstances: 2
+              targetCPUPercent: 70
+
+          - type: web
+            name: pv-todocker
+            runtime: python
+            plan: standard
+            rootDir: planview-test-plans
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+
+          - type: web
+            name: pv-image
+            runtime: image
+            plan: starter
+            image:
+              url: docker.io/library/nginx:1.27
+            disk:
+              name: data
+              mountPath: /data
+              sizeGB: 10
+
+          - type: web
+            name: pv-static
+            runtime: static
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            staticPublishPath: ./
+
+          - type: cron
+            name: pv-cron
+            runtime: python
+            plan: starter
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            schedule: "0 * * * *"
+            buildCommand: echo "no build step"
+            startCommand: echo "cron ran"
+
+          - type: web
+            name: pv-auth
+            runtime: python
+            plan: starter
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+
+          - type: keyvalue
+            name: pv-kv
+            plan: starter
+            maxmemoryPolicy: allkeys-lru
+            persistenceMode: "off"
+            ipAllowList: []
+
+          - type: workflow
+            name: pv-wf
+            runtime: python
+            region: oregon
+            rootDir: full-stack
+            autoDeployTrigger: "off"
+            buildCommand: echo "workflow build v1"
+            startCommand: python -u worker.py
+
+        databases:
+          - name: pv-db
+            plan: basic-1gb
+            ipAllowList: []
+            parameterOverrides:
+              work_mem: "16MB"
+            readReplicas:
+              - name: pv-db-replica-1
+                parameterOverrides:
+                  hot_standby_feedback: "on"
+
+        envVarGroups:
+          - name: pv-evg
+            envVars:
+              - key: EVG_SECRET
+                value: planview-secret-evg
+
+      - name: staging
+        services: []
+
+      - name: qa
+        services: []
