@@ -1,24 +1,28 @@
-# renderinc/api#41596 walkthrough, before step.
+# renderinc/api#41596 walkthrough, after step.
 #
-# Sync this and approve it. Then the next commit replaces it with the after
-# step, which is planned and saved before it is approved. See README.md.
+# Plan this and save the plan before approving it. See README.md.
 
 services:
   # Everyday edits.
   - type: web
     name: v41596-web
     runtime: python
-    plan: starter
+    plan: standard
     rootDir: full-stack
-    autoDeployTrigger: commit
-    buildCommand: echo "build v1"
-    startCommand: python -m http.server $PORT --bind 0.0.0.0
-    healthCheckPath: /render.yaml
+    autoDeployTrigger: "off"
+    buildCommand: echo "build v2"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0 --directory .
+    healthCheckPath: /worker.py
     buildFilter:
       paths:
         - full-stack/**
+        - verify-41596/**
+    maintenanceMode:
+      enabled: true
+      uri: https://example.com/maintenance
 
-  # Values removed or cleared in the after step.
+  # Values removed or cleared: buildFilter and scaling are gone, the IP allow
+  # list is empty, and the maintenance page URL is left out.
   - type: web
     name: v41596-clear
     runtime: python
@@ -27,34 +31,20 @@ services:
     autoDeployTrigger: "off"
     buildCommand: echo "build v1"
     startCommand: python -m http.server $PORT --bind 0.0.0.0
-    buildFilter:
-      paths:
-        - full-stack/**
-      ignoredPaths:
-        - full-stack/*.md
-    scaling:
-      minInstances: 1
-      maxInstances: 3
-      targetCPUPercent: 60
-      targetMemoryPercent: 80
-    ipAllowList:
-      - source: 203.0.113.0/24
-        description: verify range
+    ipAllowList: []
     maintenanceMode:
       enabled: true
-      uri: https://example.com/maintenance-old
 
-  # Python to Docker in the after step.
+  # Python to Docker, with a Dockerfile path and no Docker command.
   - type: web
     name: v41596-docker
-    runtime: python
+    runtime: docker
     plan: starter
     rootDir: verify-41596
     autoDeployTrigger: "off"
-    buildCommand: echo "build v1"
-    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    dockerfilePath: ./Dockerfile
 
-  # Gains a route and a header in the after step.
+  # Gains a route and a header.
   - type: web
     name: v41596-static
     runtime: static
@@ -62,6 +52,14 @@ services:
     autoDeployTrigger: "off"
     buildCommand: echo "no build step"
     staticPublishPath: ./
+    headers:
+      - path: /*
+        name: X-Verify
+        value: "41596"
+    routes:
+      - type: rewrite
+        source: /app/*
+        destination: /index.html
 
   - type: cron
     name: v41596-cron
@@ -69,6 +67,6 @@ services:
     plan: starter
     rootDir: full-stack
     autoDeployTrigger: "off"
-    schedule: "*/30 * * * *"
+    schedule: "15 3 * * *"
     buildCommand: echo "no build step"
     startCommand: echo "cron ran"
