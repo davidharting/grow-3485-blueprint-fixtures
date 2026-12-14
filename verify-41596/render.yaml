@@ -13,7 +13,7 @@ services:
     autoDeployTrigger: commit
     buildCommand: echo "build v1"
     startCommand: python -m http.server $PORT --bind 0.0.0.0
-    healthCheckPath: /health
+    healthCheckPath: /render.yaml
     buildFilter:
       paths:
         - full-stack/**
