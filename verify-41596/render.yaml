@@ -7,7 +7,7 @@ services:
   - type: web
     name: v41596-web
     runtime: python
-    plan: starter
+    plan: standard
     rootDir: full-stack
     autoDeployTrigger: "off"
     buildCommand: echo "build v2"
@@ -18,7 +18,8 @@ services:
         - full-stack/**
         - verify-41596/**
     maintenanceMode:
-      enabled: false
+      enabled: true
+      uri: https://example.com/maintenance
 
   # Values removed or cleared: buildFilter and scaling are gone, the IP allow
   # list is empty, and the maintenance page URL is left out.
