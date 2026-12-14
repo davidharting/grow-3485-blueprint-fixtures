@@ -1,0 +1,74 @@
+# renderinc/api#41596 walkthrough, before step.
+#
+# Sync this and approve it. Then the next commit replaces it with the after
+# step, which is planned and saved before it is approved. See README.md.
+
+services:
+  # Everyday edits.
+  - type: web
+    name: v41596-web
+    runtime: python
+    plan: starter
+    rootDir: full-stack
+    autoDeployTrigger: commit
+    buildCommand: echo "build v1"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - full-stack/**
+
+  # Values removed or cleared in the after step.
+  - type: web
+    name: v41596-clear
+    runtime: python
+    plan: standard
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "build v1"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+    buildFilter:
+      paths:
+        - full-stack/**
+      ignoredPaths:
+        - full-stack/*.md
+    scaling:
+      minInstances: 1
+      maxInstances: 3
+      targetCPUPercent: 60
+      targetMemoryPercent: 80
+    ipAllowList:
+      - source: 203.0.113.0/24
+        description: verify range
+    maintenanceMode:
+      enabled: true
+      uri: https://example.com/maintenance-old
+
+  # Python to Docker in the after step.
+  - type: web
+    name: v41596-docker
+    runtime: python
+    plan: starter
+    rootDir: verify-41596
+    autoDeployTrigger: "off"
+    buildCommand: echo "build v1"
+    startCommand: python -m http.server $PORT --bind 0.0.0.0
+
+  # Gains a route and a header in the after step.
+  - type: web
+    name: v41596-static
+    runtime: static
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    buildCommand: echo "no build step"
+    staticPublishPath: ./
+
+  - type: cron
+    name: v41596-cron
+    runtime: python
+    plan: starter
+    rootDir: full-stack
+    autoDeployTrigger: "off"
+    schedule: "*/30 * * * *"
+    buildCommand: echo "no build step"
+    startCommand: echo "cron ran"
