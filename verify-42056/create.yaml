@@ -1,0 +1,17 @@
+projects:
+  - name: v42056
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: v42056-web
+            runtime: python
+            plan: standard
+            branch: main
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+            maxShutdownDelaySeconds: 60
+            envVars:
+              - key: GREETING
+                value: hello

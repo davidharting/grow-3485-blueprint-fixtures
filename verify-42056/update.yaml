@@ -1,0 +1,20 @@
+projects:
+  - name: v42056
+    environments:
+      - name: staging
+        services:
+          - type: web
+            name: v42056-web
+            runtime: python
+            plan: standard
+            branch: verify-42056
+            autoDeployTrigger: "off"
+            buildCommand: echo "no build step"
+            startCommand: python -m http.server $PORT --bind 0.0.0.0
+            scaling:
+              minInstances: 1
+              maxInstances: 3
+              targetCPUPercent: 60
+            envVars:
+              - key: GREETING
+                value: hello again
